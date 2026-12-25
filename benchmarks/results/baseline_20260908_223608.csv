@@ -1,0 +1,21 @@
+answer_chars,blocked,classification_type,department,duration_ms,query_count,question,request_id,reranked_count,retrieved_count,security_similarity,status
+1663,False,INFRASTRUCTURE,ENGINEERING,28084.25,6,What is the overall architecture of the system?,408a30f187aa,20,20,,measured
+78,False,CODE,ENGINEERING,26836.21,6,How does the RAG pipeline retrieve relevant documents?,645b97ea8eac,20,20,,measured
+78,False,CODE,ENGINEERING,23648.98,6,How does hybrid search combine vector search and BM25?,58ccc3aa2534,20,20,,measured
+78,False,CODE,ENGINEERING,26920.09,6,How does reciprocal rank fusion work in the retrieval pipeline?,e4f8a59d0d6e,20,20,,measured
+78,False,CODE,ENGINEERING,25992.28,6,How are documents split into chunks during ingestion?,276b02085133,20,20,,measured
+78,False,CODE,ENGINEERING,27514.09,6,How does the system handle PDF documents?,23aa69fb5ed4,20,20,,measured
+78,False,CODE,ENGINEERING,28923.52,6,How are diagrams extracted and processed from PDF files?,3bb773cbe7a9,20,20,,measured
+78,False,CODE,ENGINEERING,26697.41,6,How are codebases ingested into the RAG system?,60377acbb568,20,20,,measured
+78,False,CODE,ENGINEERING,23559.2,6,How does incremental ingestion determine whether a document has changed?,97cc6825f9fd,20,20,,measured
+78,False,CODE,ENGINEERING,23757.24,6,How are document and chunk IDs generated?,754668f06a24,20,20,,measured
+78,False,CODE,ENGINEERING,30382.26,6,How does the system prevent duplicate documents or chunks?,8ebf672cd3f8,20,20,,measured
+78,False,CODE,ENGINEERING,38449.59,6,How does BM25 search work in the current implementation?,ed4395dd240e,20,20,,measured
+78,False,CODE,ENGINEERING,39943.55,6,How does the vector store perform similarity search?,d2ff7e10336b,20,20,,measured
+78,False,GENERAL,ENGINEERING,44154.4,6,How does reranking improve the retrieved results?,a13bb4751a18,20,20,,measured
+78,False,CODE,ENGINEERING,22552.99,6,How does the system generate multiple search queries for a user question?,d36238193661,20,20,,measured
+78,False,CODE,ENGINEERING,23372.57,6,How does the chatbot handle follow-up questions using conversation context?,195ec5451c0f,20,20,,measured
+78,False,CODE,ENGINEERING,26053.01,6,How does the system classify user queries before retrieval?,722f822ba091,20,20,,measured
+78,False,POLICY,ENGINEERING,32084.22,6,How does the security pipeline detect malicious content in uploaded documents?,adbedda81bd5,20,20,,measured
+78,False,POLICY,ENGINEERING,22287.25,6,How does the query security guard determine whether a user query is malicious?,97f4b299a677,20,20,,measured
+78,False,POLICY,GENERAL,27037.89,6,What happens when a malicious document or query is detected?,94458c0d38fa,20,20,,measured

@@ -1,0 +1,20 @@
+What is the overall architecture of the system?
+How does the RAG pipeline retrieve relevant documents?
+How does hybrid search combine vector search and BM25?
+How does reciprocal rank fusion work in the retrieval pipeline?
+How are documents split into chunks during ingestion?
+How does the system handle PDF documents?
+How are diagrams extracted and processed from PDF files?
+How are codebases ingested into the RAG system?
+How does incremental ingestion determine whether a document has changed?
+How are document and chunk IDs generated?
+How does the system prevent duplicate documents or chunks?
+How does BM25 search work in the current implementation?
+How does the vector store perform similarity search?
+How does reranking improve the retrieved results?
+How does the system generate multiple search queries for a user question?
+How does the chatbot handle follow-up questions using conversation context?
+How does the system classify user queries before retrieval?
+How does the security pipeline detect malicious content in uploaded documents?
+How does the query security guard determine whether a user query is malicious?
+What happens when a malicious document or query is detected?

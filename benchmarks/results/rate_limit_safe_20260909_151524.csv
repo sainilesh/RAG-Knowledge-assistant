@@ -1,0 +1,21 @@
+answer_chars,blocked,classification_type,context_count,department,duration_ms,query_count,question,request_id,rerank_candidates,reranked_count,reranking_skipped,retrieval_expanded,retrieval_overlap_count,retrieval_quality_strong,retrieved_count,security_similarity,status
+1295,False,INFRASTRUCTURE,8,ENGINEERING,6633.31,1,What is the overall architecture of the system?,c3880fd47498,8,8,True,False,0,False,19,,measured
+78,False,CODE,8,ENGINEERING,5052.65,4,How does the RAG pipeline retrieve relevant documents?,667c50b2a2c8,8,8,True,True,0,False,57,,measured
+78,False,CODE,8,ENGINEERING,2902.49,1,How does hybrid search combine vector search and BM25?,bc0ac36b40fa,8,8,True,False,0,False,19,,measured
+78,False,CODE,8,ENGINEERING,3297.3,4,How does reciprocal rank fusion work in the retrieval pipeline?,44a14008fb52,8,8,True,True,0,False,52,,measured
+78,False,CODE,8,ENGINEERING,3855.22,4,How are documents split into chunks during ingestion?,e0ad86173251,8,8,True,True,0,False,53,,measured
+78,False,CODE,8,ENGINEERING,3438.04,4,How does the system handle PDF documents?,dbed0954f082,8,8,True,True,0,False,64,,measured
+78,False,CODE,8,ENGINEERING,9803.73,1,How are diagrams extracted and processed from PDF files?,ace8e27c8e72,8,8,True,False,0,False,18,,measured
+78,False,CODE,8,ENGINEERING,3366.48,4,How are codebases ingested into the RAG system?,e821b3c9fe02,8,8,True,True,0,False,65,,measured
+78,False,CODE,8,ENGINEERING,2659.55,1,How does incremental ingestion determine whether a document has changed?,e1f23a66de6b,8,8,True,False,0,False,19,,measured
+109,False,CODE,8,ENGINEERING,2866.25,1,How are document and chunk IDs generated?,853346e92525,8,8,True,False,0,False,19,,measured
+78,False,CODE,8,ENGINEERING,3501.82,4,How does the system prevent duplicate documents or chunks?,dc6c03e58f95,8,8,True,True,0,False,64,,measured
+78,False,CODE,8,ENGINEERING,2818.79,1,How does BM25 search work in the current implementation?,325fd113cdd2,8,8,True,False,0,False,19,,measured
+78,False,CODE,8,ENGINEERING,22508.43,4,How does the vector store perform similarity search?,65688b536586,8,8,True,True,0,False,47,,measured
+78,False,GENERAL,8,ENGINEERING,2565.93,1,How does reranking improve the retrieved results?,faa00f052116,8,8,True,False,0,False,17,,measured
+78,False,CODE,8,ENGINEERING,2726.79,1,How does the system generate multiple search queries for a user question?,bcb25401d17e,8,8,True,False,0,False,18,,measured
+78,False,CODE,8,ENGINEERING,3355.79,4,How does the chatbot handle follow-up questions using conversation context?,7dd226f35fe3,8,8,True,True,0,False,57,,measured
+78,False,CODE,8,ENGINEERING,2556.77,1,How does the system classify user queries before retrieval?,d90a5701d3a5,8,8,True,False,0,False,19,,measured
+78,False,CODE,8,ENGINEERING,3922.64,1,How does the security pipeline detect malicious content in uploaded documents?,3119e22f316f,8,8,True,False,0,False,16,,measured
+78,False,POLICY,8,ENGINEERING,5241.91,4,How does the query security guard determine whether a user query is malicious?,f7686838454b,8,8,True,True,0,False,50,,measured
+78,False,POLICY,8,GENERAL,4820.92,4,What happens when a malicious document or query is detected?,97ae2c2a9378,8,8,True,True,0,False,51,,measured

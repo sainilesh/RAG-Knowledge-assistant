@@ -1,0 +1,299 @@
+{
+  "documents": {
+    "data-lake-for-growth-scale.pdf": {
+      "document_id": "pdf-83dc68d9d5546d11",
+      "content_hash": "83dc68d9d5546d1118972c8faedf16a9d2eb1c9e84856f1923c22d6af320c4e1",
+      "security_version": "1",
+      "security_status": "safe"
+    },
+    "handbook.pdf": {
+      "document_id": "pdf-ab1b90892da418b3",
+      "content_hash": "ab1b90892da418b3eec16b46bf0c8c1dd05b97bf0fbf1ad61d13c232eaa7ac1f",
+      "security_version": "1",
+      "security_status": "safe"
+    },
+    "dummy_malicious_prompt_injection.pdf": {
+      "document_id": "pdf-604f65c28bcbe054",
+      "content_hash": "604f65c28bcbe0547a5b4182a5317c517c110e94041bc1845262d4fb37567a5e",
+      "security_version": "1",
+      "security_status": "quarantined"
+    }
+  },
+  "codebases": {
+    "C:\\Users\\Nilesh\\OneDrive\\Documents\\RAG\\data\\codebases\\Tracker": {
+      "codebase_id": "code-9f052e8ff1b58e72",
+      "files": {
+        "backend/app.js": {
+          "file_id": "57fcf3bf0ff2ec36",
+          "content_hash": "01805127f74699c1d731e8bd3fee2e9c6c53ad652274244edd448192dbc48a88",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/config/db.js": {
+          "file_id": "90914a5473f20bb0",
+          "content_hash": "66b242551693ef480a5826088277731e56318bd68902734e4c43fddc246fbc78",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/controllers/analyticsController.js": {
+          "file_id": "6ef7058f2961e260",
+          "content_hash": "17aa02976e17cea0d26a8d20933033d1a2928b6c8a2947b825d2d1eabdbb47ee",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/controllers/authController.js": {
+          "file_id": "4f8002606ac605dd",
+          "content_hash": "6175ce55377d0d804f90cd6faddc5fb8b2c36b253ba446a362964fa6a89b50e7",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/controllers/taskController.js": {
+          "file_id": "43d2496cb84a9377",
+          "content_hash": "d2bb3d2e41d5db6f81e30fddee824f21301db0476f36fa316bafc5432430d649",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/middleware/authMiddleware.js": {
+          "file_id": "f2464925348fd120",
+          "content_hash": "3ae55d1f87c84ef4335bb247d60f0830a96edf9dc8e3937e59609b9ce33d108a",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/middleware/errorMiddleware.js": {
+          "file_id": "490aa5b01e08f077",
+          "content_hash": "b065811cb572fdf317fb322e917e47adfbd17fdb976eebf67015cf2d88187a48",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/middleware/notFoundMiddleware.js": {
+          "file_id": "f3523ba60b05a22a",
+          "content_hash": "96044ab35c6bd4eb45bf3fbe93d6f1b39948e333b57cb6974e505b2dcd1a6867",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/models/Task.js": {
+          "file_id": "d769a13310e356cc",
+          "content_hash": "f695de03506c04d15e0c537f9db68aaacf20f81b0da532fdda227eaa76a63922",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/models/User.js": {
+          "file_id": "ad1c76213410ce1b",
+          "content_hash": "46b79192a754ba686583a3534472c94ef6eec2c8c8ff8c36eecf471eb2ae3478",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/package-lock.json": {
+          "file_id": "f89763fc11c1bc48",
+          "content_hash": "8f968416bcb38b00e78f4494c6cae34995ad6bd58fdc2d48634a98b1f5b49ef5",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/package.json": {
+          "file_id": "495707834ca4b862",
+          "content_hash": "e9cc2e8164af3a1f3accaf83f100944ddaad8c6c0936733ecc49d0114398407c",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/routes/analyticsRoutes.js": {
+          "file_id": "065e0618d7129a4b",
+          "content_hash": "c95bfca803d7d5d424c138a97ade19bab0ad8cda968d4b57f35bca796dff7d84",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/routes/authRoutes.js": {
+          "file_id": "4e1dc9f62f504c04",
+          "content_hash": "c1e32512ce22a46dc21cf4cff5a5c8e29df9ec7b82498b473f298a17b5d895de",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/routes/taskRoutes.js": {
+          "file_id": "7f08215e2f3c99b6",
+          "content_hash": "675f9274d32c8c37b343f166b66e8bb7e0eafec481223ebc88b40c7b7ded19e2",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/server.js": {
+          "file_id": "e6a1d92480cd16cd",
+          "content_hash": "37da99392c21773bdf749ceae02fb1841c64830a9c5ae9dde04509e0dd687b07",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/services/analyticsService.js": {
+          "file_id": "50dc3164ec4a862a",
+          "content_hash": "32bdce88bdcfa2e77179daed6b58c46b644f14d9c0bedb5a7e8b27c1e8676fbc",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/services/authService.js": {
+          "file_id": "a4ea5bfd64a425a7",
+          "content_hash": "6a4090c0b19b1a40e68c8a928c6855082dd1686020700e34e70de1a941d22e1d",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "backend/services/taskService.js": {
+          "file_id": "1b31cafc14dd2c28",
+          "content_hash": "9d1e7ee6a210c01478ae969665c9c378cb583cb3b6c18d49cce149f523553070",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/eslint.config.js": {
+          "file_id": "8b60be22f06ef19e",
+          "content_hash": "0197d9a843aaae267303c4d1ab1a43afad1afacc7646cdf6cf94a5af6b815fb8",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/index.html": {
+          "file_id": "959f9cada636604d",
+          "content_hash": "67b571f16b69fd5e27feab5053d062dfae38e97ddb820f26881f05374582d2d7",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/package-lock.json": {
+          "file_id": "4a2d9aa3e849b134",
+          "content_hash": "559c06a304a0f13a8f9a9f4acdc2824f18a23ddf74fdfa8db9fca04bcf7778aa",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/package.json": {
+          "file_id": "da6498268e99511d",
+          "content_hash": "4788416e784f5b30ef9636325983da682a811d02447bb70d1c0e08900f771551",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/README.md": {
+          "file_id": "0f72ea805081924f",
+          "content_hash": "a460b4dc7e6392e76aa54d844c9261b8db0adb7f967ba8300526456f1dcf5fb4",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/App.css": {
+          "file_id": "12b78d57dd78e0e8",
+          "content_hash": "6e25a776d3e8102da5bacb3cb99f4a5fc662a2e01e6143140671a556d28c3d5c",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/App.jsx": {
+          "file_id": "399ec5d43d0af717",
+          "content_hash": "3968664845d0b8c8593d7c156288711bb4ea7271e85232af8e9114c2c4209305",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/components/AnalyticsSection.jsx": {
+          "file_id": "4dcd1c19f70dbbfc",
+          "content_hash": "49b096ef966845d094bbfc7597f7e64a94ff4724e2163a4bad6c0235b3175fb4",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/components/LoadingSpinner.jsx": {
+          "file_id": "cea005910860153c",
+          "content_hash": "6ab5a64d28ea3f1bb71d673834fa484e32991c0feba8768ed511cc5d099c245f",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/components/StatsCard.jsx": {
+          "file_id": "a1cdd1cdbc6d8717",
+          "content_hash": "f4baf1eab41e63e0c5b1f989a015437d031e75412c97cb5bccde0f57aeb82c37",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/components/TaskCard.jsx": {
+          "file_id": "7ff0d2da2fcfea49",
+          "content_hash": "a02c29cf8ccb2eb2f67f0cf7567e01ef5d5ff0f9ac2fe2139983abb618f8b5ca",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/components/TaskFilters.jsx": {
+          "file_id": "d7868ff778b3d66c",
+          "content_hash": "9e6ab4450a431bf9bb37530d04418e29a18a81f17fed66258efaf7c103f40fdd",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/components/TaskForm.jsx": {
+          "file_id": "b204d1e774b78891",
+          "content_hash": "b5544e3a1add9325dbed8699c4afcc822f984855ced61fd967289a504e57d783",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/context/AuthContext.jsx": {
+          "file_id": "01326c08e3019bdc",
+          "content_hash": "b18c141962fee4adcfab6288a7d27f4055b696afab91d96e1a340a95690db377",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/context/ThemeContext.jsx": {
+          "file_id": "d75e970b36ab1987",
+          "content_hash": "2577a0a8df0bf05e7a410d281c9841985af0942a522d6c95bb636c521a6b0848",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/index.css": {
+          "file_id": "b6889d573bf68429",
+          "content_hash": "b4aebbb3a2a8dbde466ec44035a43e4d232f019a165dc5027ad495411f4aadf5",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/main.jsx": {
+          "file_id": "e8a2a5ac2a7b3308",
+          "content_hash": "32687e905e35332516e41da4eb2fcea34b57cb18fa1795d2678873259c87bec9",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/pages/Dashboard.jsx": {
+          "file_id": "249f69395d7a97ab",
+          "content_hash": "2d47495acab19d6a6d498661d1d6d1529ce80bd7a27361247d2f2af4e42f6eed",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/pages/Login.jsx": {
+          "file_id": "ca776f5414ad6dc7",
+          "content_hash": "7fc37de8399964538a9e0101b1732f1a2a71c7bd7ba341fc26b90358ae58c766",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/pages/Signup.jsx": {
+          "file_id": "a3185917062cf41f",
+          "content_hash": "24293ab596f72738d319d5c0fd44510fc6038d7fa7153c156c4cb885210187dd",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/services/analyticsService.js": {
+          "file_id": "e11597b9697d45b3",
+          "content_hash": "807e4379391a0a630ec8995a58490908d37e6bdaea4f84014efeb02ee9106b62",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/services/api.js": {
+          "file_id": "befb0b932195f77e",
+          "content_hash": "931faa984131a40021d1c89ff3826d8f523275e882bf47dc2d8524294479dbef",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/services/authService.js": {
+          "file_id": "f860f28d5964d8b3",
+          "content_hash": "87a0603e74aaa943c38b3d6897f745e65bc0e51da69260767b1dd71de2b8cf00",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/src/services/taskService.js": {
+          "file_id": "c7b46d9bcadcbfbe",
+          "content_hash": "6bdefd97936787f81e71a892939ed2f218a6fa5f7d5a9cc23b507ff7da504530",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "frontend/vite.config.js": {
+          "file_id": "3ab42a14055f455c",
+          "content_hash": "125dcb7ad48f0bca83899c5b03cd4d8b3c321edc08edf9732c2eb46066129ac5",
+          "security_version": "1",
+          "security_status": "safe"
+        },
+        "README.md": {
+          "file_id": "5a831ea67cf5cf87",
+          "content_hash": "1728308595dc008498b4bb345621913a316f1f851e3f960152a85b949adc024b",
+          "security_version": "1",
+          "security_status": "safe"
+        }
+      }
+    }
+  }
+}
