@@ -2,7 +2,7 @@
 
 A Python retrieval-augmented generation project for answering questions over an organization's documents and code. The project combines vector and lexical retrieval, merges results, optionally reranks them, and sends selected context to Gemini for answer generation.
 
-> **Project status:** The core RAG path and Phase 3 retrieval/latency work are described as implemented in the project conversation. Features explicitly marked **Planned** are architecture recommendations, not claims about the current code. Repository-specific setup details are not available here and are left as placeholders.
+> **Project status:** Working, with a web app, a terminal chat and benchmarks. See [Setup](#setup) and [Running](#running).
 
 ## Contents
 
@@ -32,12 +32,10 @@ The project conversation establishes these capabilities and design elements:
 - Adaptive retrieval, including query expansion or multi-query retrieval when needed
 - Optional reranking, with a skip path when it is not useful
 - Conversation-aware query contextualization
-- A deterministic query classifier that avoids a classification LLM call
+- A query classifier that runs next to the first search, so it adds little waiting time
 - Security checks for user queries and scanned content, with quarantine handling
 - Gemini-based answer generation from retrieved context
 - Request-stage logging and a benchmark harness
-
-This README does not assume a web framework, endpoint, exact dependency set, or configuration variable names because those details were not available in the project files supplied for this README.
 
 ## Architecture
 
@@ -52,8 +50,8 @@ This README does not assume a web framework, endpoint, exact dependency set, or 
                                       │
                     ┌─────────────────┴────────────────┐
                     │                                   │
-          Deterministic classifier              Retrieval planning
-          (no LLM request)                      (adaptive / multi-query)
+          Query classifier                      Retrieval planning
+          (one LLM request)                     (adaptive / multi-query)
                     │                                   │
                     │                      ┌────────────┴───────────┐
                     │                      │                        │
@@ -70,7 +68,7 @@ This README does not assume a web framework, endpoint, exact dependency set, or 
                                                 Answer + source context
 ```
 
-The classifier returns a query type (`POLICY`, `CODE`, `INFRASTRUCTURE`, `GENERAL`, or `COMPARISON`), a department (`ENGINEERING`, `HR`, `FINANCE`, `PRODUCT`, `SALES`, or `GENERAL`), whether multiple sources may be needed, and search terms. This preserves a structured classification interface without paying for a separate LLM classification call.
+The classifier returns a query type (`POLICY`, `CODE`, `INFRASTRUCTURE`, `GENERAL`, or `COMPARISON`), a department (`ENGINEERING`, `HR`, `FINANCE`, `PRODUCT`, `SALES`, or `GENERAL`), whether multiple sources may be needed, and search terms. It uses one Gemini call, runs at the same time as the first search, and can be turned off with `RAG_ENABLE_CLASSIFICATION=false`.
 
 ## Ingestion and indexing
 
@@ -86,13 +84,13 @@ The ingestion side prepares source material for retrieval:
 
 Incremental ingestion is intended to process changed or newly added content instead of rebuilding every index on every run. Keep stable document identifiers and source metadata so updates can replace or refresh the appropriate chunks and removals can be handled cleanly.
 
-**Repository-specific behavior to document:** supported file extensions, diagram extraction method, chunk size and overlap, metadata schema, change detection strategy, deletion behavior, and the command used to ingest. These were not available in the supplied project context.
+Supported file types, chunk sizes and ignored folders are defined in `Ingestion/code_processor.py` and `config.py`.
 
 ## Query and answer flow
 
 1. **Guard the request.** Inspect the raw user query with the security layer.
 2. **Use conversation context.** If a question depends on earlier turns, resolve it into a standalone retrieval query. A first-turn query can proceed without this step.
-3. **Classify deterministically.** Apply local rules to assign query type, department, search terms, and likely source breadth. No LLM is needed for this classification.
+3. **Classify.** One Gemini call assigns a query type, department and search terms, at the same time as the first search.
 4. **Plan retrieval.** Run a direct query and, where the adaptive strategy calls for it, expanded or multiple queries.
 5. **Retrieve in parallel styles.** Search Pinecone for semantic matches and BM25 for lexical matches.
 6. **Fuse results.** Apply RRF to combine rankings from the retrieval methods and query variants.
@@ -100,7 +98,7 @@ Incremental ingestion is intended to process changed or newly added content inst
 8. **Build answer context.** Select the final chunks and preserve their source information.
 9. **Generate the answer.** Send the question and selected evidence to Gemini. The answer should be grounded in retrieved context and should say when the available context is insufficient.
 
-The exact thresholds, retrieval counts, prompt text, and reranker implementation should be filled in from the repository rather than inferred.
+The thresholds and counts are at the top of `chatbot.py`, and the prompts are in `prompts.py`.
 
 ## Security
 
@@ -141,82 +139,68 @@ These Phase 3 numbers are a recorded benchmark snapshot, not a service-level gua
 
 ## Project structure
 
-The repository layout was not available when this README was written. Replace this outline with the actual paths:
-
 ```text
-<project-root>/
-├── <ingestion module(s)>
-├── <chunking and indexing module(s)>
-├── <retrieval and reranking module(s)>
-├── <classifier and security module(s)>
-├── <answer generation / orchestration module(s)>
-├── <benchmark or evaluation module(s)>
-└── README.md
+server.py             Web app: serves the page and answers questions
+web/                  The chat page (HTML, CSS, JavaScript, no build step)
+app.py, chat.py       Chat in the terminal
+chatbot.py            The pipeline: guard, retrieve, rerank, answer
+vectorstore.py        Pinecone search and rank fusion
+bm25.py               Keyword search
+reranker.py           Cross-encoder reranking
+query_generator.py    Extra search queries when the first search is weak
+Ingestion/            Reads PDFs, diagrams and code into the indexes
+security/             Checks for questions and for ingested content
+benchmarks/           Benchmark questions and results
+Dockerfile            Container for hosting the web app
 ```
 
 ## Setup
 
-Project-specific install and run commands were not present in the supplied conversation, so they are intentionally not guessed.
+Needs Python 3.12, a Google Gemini API key and a Pinecone index with 768 dimensions.
 
-1. Clone or open this repository.
-2. Use the Python version and dependency manager declared by the project (for example, its packaging or requirements files).
-3. Configure credentials and service settings using the project’s documented configuration mechanism.
-4. Provision the Pinecone index and any required embedding and Gemini access.
-5. Run the repository’s ingestion command to index source material.
-6. Start the application using its actual entry point.
-
-Fill in before publishing:
-
-```text
-Python version:       <from project metadata>
-Install command:      <from project metadata>
-Ingestion command:    <actual command>
-Application command:  <actual command>
-Benchmark command:    <actual command>
+```bash
+pip install -r requirements.txt
+cp .env.example .env        # then fill in the keys
+python -m security.security_index   # once: indexes the known attack patterns
+python -m Ingestion.ingest          # indexes data/documents and data/codebases
 ```
 
 ## Configuration
 
-Do not commit provider credentials or other secrets. Document the exact names and locations from the project’s configuration files or sample environment file.
+Settings are environment variables, read from `.env` when it exists.
 
-| Setting | Purpose | Project-specific name |
-| --- | --- | --- |
-| Gemini credentials and model | Answer generation | `<confirm in configuration>` |
-| Pinecone credentials, index, and namespace | Dense vector retrieval | `<confirm in configuration>` |
-| Embedding model | Vector creation | `<confirm in configuration>` |
-| BM25 corpus or persistence settings | Lexical retrieval | `<confirm in configuration>` |
-| Security scanner settings | Query and ingestion checks | `<confirm in configuration>` |
-| Retrieval and reranking thresholds | Adaptive pipeline behavior | `<confirm in configuration>` |
+| Name | Purpose |
+| --- | --- |
+| `GOOGLE_API_KEY` | Gemini, for answers |
+| `PINECONE_API_KEY`, `PINECONE_INDEX` | Vector search |
+| `SECURITY_*` | Security index, model and thresholds, see `security/security_config.py` |
+| `RAG_*` | Retrieval settings, see the top of `chatbot.py` |
+| `WEB_QUESTIONS_PER_MINUTE` | Questions per visitor per minute (6) |
+| `WEB_QUESTIONS_PER_DAY` | Questions per day from all visitors together (200) |
+| `WEB_QUESTIONS_AT_ONCE` | Questions answered at the same time (2) |
 
 ## Running
 
-The exact commands depend on the project’s entry points. Add confirmed examples here, such as:
-
 ```bash
-# Replace placeholders with commands defined by this repository.
-<install dependencies>
-<ingest documents>
-<start application>
-<run benchmark>
+uvicorn server:app --port 7860      # web app on http://localhost:7860
+python app.py                       # chat in the terminal
+python benchmark_rag.py             # speed benchmark
 ```
 
-No API route or endpoint is documented here because none was established in the available project details.
+Or in a container. It needs about 1 GB of memory, and listens on `PORT` (7860 by default):
+
+```bash
+docker build -t rag-assistant .
+docker run --env-file .env -p 7860:7860 rag-assistant
+```
+
+The container includes the keyword index `data/bm25_documents.pkl`, so ingest documents before building it.
 
 ## Known limitations and next steps
 
-### Confirmed limits of the available project description
-
-- The actual repository files were not available during README creation, so module names, install steps, and config keys remain placeholders.
-- The Phase 3 benchmark used inter-request spacing and does not measure a burst of simultaneous users.
-- The benchmark snapshot reports latency and pipeline counts, but no answer-quality score or ground-truth retrieval metric was provided.
-
-### Planned or to verify
-
-- Confirm that all listed ingestion formats and quarantine behavior are implemented in the current branch.
-- Document concrete setup commands, dependency versions, config names, and repository layout.
-- Add quality evaluation alongside latency benchmarks.
-- Evaluate a bounded LLM request scheduler for burst traffic, using provider limits and queue behavior measured in the deployment environment.
-- Add deployment, scaling, retention, and access-control guidance when those decisions are implemented.
+- Lists that continue on the next page of a PDF can be answered incompletely.
+- Older ingestion runs left copies of some passages in Pinecone, and they take up room in the context.
+- The daily question limit is kept in memory, so it starts again when the app restarts.
 
 ## Contributing
 

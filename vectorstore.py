@@ -16,7 +16,14 @@ from logging_config import get_logger, timed_stage, log_metric
 
 logger = get_logger("rag.vectorstore")
 
-embeddings = HuggingFaceEmbeddings(model_name="BAAI/bge-base-en-v1.5")
+# BGE models are trained to have this in front of search queries, but not in
+# front of the stored text, so existing vectors stay valid.
+QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
+
+embeddings = HuggingFaceEmbeddings(
+    model_name="BAAI/bge-base-en-v1.5",
+    query_encode_kwargs={"prompt": QUERY_INSTRUCTION},
+)
 pc = Pinecone(api_key=PINECONE_API_KEY)
 
 RETRIEVAL_WORKERS = max(1, int(os.getenv("RAG_RETRIEVAL_WORKERS", "6")))

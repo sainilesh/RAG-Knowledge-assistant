@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Knowledge Assistant</title>
+<meta name="description" content="Ask questions and get answers backed by the indexed documents and code.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6b5c'/%3E%3Cpath d='M9 8h14v3H9zm0 6.500h14v3H9zM9 21h8v3H9z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="library">
+  <h1>Knowledge Assistant</h1>
+  <button id="new" type="button">New chat</button>
+  <h2>Answers come from</h2>
+  <ul id="documents"></ul>
+  <p class="note">Questions are sent to Google Gemini. Don't enter private information.</p>
+</aside>
+
+<main>
+  <div id="scroll">
+    <section id="welcome">
+      <h2>What would you like to know?</h2>
+      <p>Every answer is based on the indexed documents, and lists the passages it was given.</p>
+      <div id="examples"></div>
+    </section>
+    <div id="chat" aria-live="polite"></div>
+  </div>
+  <form id="form">
+    <label class="hidden" for="question">Your question</label>
+    <textarea id="question" rows="1" maxlength="1000" placeholder="Ask about the documents or code"></textarea>
+    <button id="send" type="submit">Ask</button>
+  </form>
+  <p id="status" role="status"></p>
+</main>
+
+<aside class="passage" id="passage" hidden>
+  <header>
+    <div><h2 id="passage-title"></h2><p id="passage-place"></p></div>
+    <button id="close" type="button">Close</button>
+  </header>
+  <pre id="passage-text" tabindex="0"></pre>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>

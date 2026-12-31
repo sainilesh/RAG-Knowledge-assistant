@@ -1,0 +1,228 @@
+[
+  {
+    "question": "What are the five pillars of the AWS Well-Architected Framework?",
+    "reference": "Operational excellence, security, reliability, performance efficiency, and cost optimization.",
+    "document": "handbook",
+    "pages": [
+      4,
+      8
+    ]
+  },
+  {
+    "question": "How much can Reserved Instances and Spot Instances save compared with On-Demand pricing?",
+    "reference": "Reserved Instances offer savings of up to 75% off On-Demand pricing, and Spot Instances offer savings of up to 90% off On-Demand pricing.",
+    "document": "handbook",
+    "pages": [
+      37,
+      38
+    ]
+  },
+  {
+    "question": "For which kinds of workloads are Spot Instances a good fit?",
+    "reference": "Systems that can tolerate a fleet of servers where individual servers come and go dynamically, such as stateless web servers, batch processing, HPC and big data.",
+    "document": "handbook",
+    "pages": [
+      38
+    ]
+  },
+  {
+    "question": "How much could we save by stopping test environments outside working hours, and why?",
+    "reference": "A potential 75%, because development and test environments are typically used only eight hours a day during the work week: 40 hours versus 168 hours.",
+    "document": "handbook",
+    "pages": [
+      35
+    ]
+  },
+  {
+    "question": "What are the design principles for reliability?",
+    "reference": "Test recovery procedures, automatically recover from failure, scale horizontally to increase aggregate system availability, stop guessing capacity, and manage change in automation.",
+    "document": "handbook",
+    "pages": [
+      21,
+      22
+    ]
+  },
+  {
+    "question": "What are the seven security design principles?",
+    "reference": "Implement a strong identity foundation, enable traceability, apply security at all layers, automate security best practices, protect data in transit and at rest, keep people away from data, and prepare for security events.",
+    "document": "handbook",
+    "pages": [
+      14,
+      15
+    ]
+  },
+  {
+    "question": "What does defense in depth mean in the security pillar?",
+    "reference": "Rather than just protecting a single outer layer, apply other security controls at all layers, for example edge network, VPC, subnet, load balancer, every instance, operating system and application.",
+    "document": "handbook",
+    "pages": [
+      14
+    ]
+  },
+  {
+    "question": "What is the difference between one-way and two-way door decisions?",
+    "reference": "Two-way door decisions are reversible and can use a light-weight process. One-way doors are hard or impossible to reverse and require more inspection before making them.",
+    "document": "handbook",
+    "pages": [
+      41
+    ]
+  },
+  {
+    "question": "Why should an organization run game days?",
+    "reference": "To simulate events in production and test how the architecture and processes perform. It helps show where improvements can be made and builds organizational experience in dealing with events.",
+    "document": "handbook",
+    "pages": [
+      7
+    ]
+  },
+  {
+    "question": "Which KPIs should be tracked to judge how resilient a system is?",
+    "reference": "The recovery time objective (RTO) and the recovery point objective (RPO), especially under failure-testing scenarios.",
+    "document": "handbook",
+    "pages": [
+      25
+    ]
+  },
+  {
+    "question": "What does Amazon GuardDuty do?",
+    "reference": "It is a managed threat detection service that continuously monitors for malicious or unauthorized behavior to help protect AWS accounts and workloads.",
+    "document": "handbook",
+    "pages": [
+      17,
+      20
+    ]
+  },
+  {
+    "question": "Which AWS database is recommended when I need single-digit millisecond latency at any scale?",
+    "reference": "Amazon DynamoDB, a fully managed NoSQL database that provides single-digit millisecond latency at any scale.",
+    "document": "handbook",
+    "pages": [
+      31
+    ]
+  },
+  {
+    "question": "What are the best practice areas for operational excellence?",
+    "reference": "Prepare, Operate and Evolve.",
+    "document": "handbook",
+    "pages": [
+      9
+    ]
+  },
+  {
+    "question": "Can pillars be traded off against each other? Give an example.",
+    "reference": "Yes, trade-offs between pillars are made based on business context. For example, reducing cost at the expense of reliability in development environments, or optimizing reliability with increased costs for mission-critical solutions.",
+    "document": "handbook",
+    "pages": [
+      5
+    ]
+  },
+  {
+    "question": "What business outcomes should a scalable data lake deliver?",
+    "reference": "Lower data sharing and consumption overheads across multiple lines of business; a secure and consistent approach to include external data producers and share data with them; and continuously gaining data insights without being slowed down or interrupted by scalability constraints.",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      4
+    ]
+  },
+  {
+    "question": "What are the three components of the data lake reference architecture?",
+    "reference": "A data producer account, a centralized catalog, and data consumer accounts (application and data-serving types).",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "question": "What naming structure is suggested for databases in the centralized catalog?",
+    "reference": "<Data_Producer>-<Environment>-<Data_Group>, that is the data producer's name, the data lake environment such as dev, sit or prod, and the data group. The name must be unique across all data producers.",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      14
+    ]
+  },
+  {
+    "question": "When is a single AWS Glue crawler enough?",
+    "reference": "When a data producer regularly creates data on the same frequency. In all other cases use multiple crawlers to accommodate different crawling frequencies.",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      14,
+      15
+    ]
+  },
+  {
+    "question": "How can a data producer stop sharing a piece of data?",
+    "reference": "By removing the centralized catalog's permissions. This prevents data consumers from accessing the data, without manually revoking access for each data consumer.",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      12
+    ]
+  },
+  {
+    "question": "What is the difference between application and data-serving data consumers?",
+    "reference": "Application data consumers run applications in their own AWS accounts and consume shared data through IAM roles; their needs are application-driven, prescriptive and relatively static. Data-serving consumers are meant for individuals such as analysts or data scientists and for applications without their own AWS accounts, with wide-ranging and continuously increasing data requirements.",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      14,
+      15,
+      16
+    ]
+  },
+  {
+    "question": "At which level can Lake Formation tagged resources be shared?",
+    "reference": "Only at the AWS account level, not at the organization or OU level.",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      14
+    ]
+  },
+  {
+    "question": "What problems appear when more data producers join a data lake?",
+    "reference": "Each producer must handle data sharing and access management for multiple consumers, and some may choose not to share to avoid the overhead. Consumers face increasing overhead from different data-sharing patterns. The data lake becomes a bottleneck, cannot scale, and may need a costly redesign.",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      7
+    ]
+  },
+  {
+    "question": "What happens to data consumers if a producer moves its data to a new location?",
+    "reference": "There is no impact on the data consumer, as long as the new data location is registered by the centralized catalog.",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      12
+    ]
+  },
+  {
+    "question": "Which permissions must a data producer set up for S3 and KMS to share data?",
+    "reference": "Adjust the Amazon S3 bucket policy to give access to the IAM roles in the centralized catalog, and give those IAM roles permissions for the AWS KMS keys used to encrypt the shared Amazon S3 data.",
+    "document": "data-lake-for-growth-scale",
+    "pages": [
+      12
+    ]
+  },
+  {
+    "question": "How many paid vacation days do employees get per year?",
+    "reference": null,
+    "document": null,
+    "pages": []
+  },
+  {
+    "question": "How much does Amazon SageMaker cost per hour?",
+    "reference": null,
+    "document": null,
+    "pages": []
+  },
+  {
+    "question": "How do I migrate this data lake to Google BigQuery?",
+    "reference": null,
+    "document": null,
+    "pages": []
+  },
+  {
+    "question": "Who approved the company's travel budget for next year?",
+    "reference": null,
+    "document": null,
+    "pages": []
+  }
+]

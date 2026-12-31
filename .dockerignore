@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.venv
+venv
+**/__pycache__
+logs
+benchmarks
+data/codebases
+data/documents
+data/images
+data/chunks.pkl

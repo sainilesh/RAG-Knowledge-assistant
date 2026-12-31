@@ -28,32 +28,65 @@ LEGACY_DOCUMENTS_PATH = Path(
 # Tokenizer
 # ============================================================
 
+# Words that appear everywhere and say nothing about what is being searched for.
+STOP_WORDS = frozenset(
+    "a an the is are was were be been to of in on for and or not no it its "
+    "this that with as at by from when if then than so do does should can "
+    "could will would i we you they he she only also just now instead into "
+    "all any has have had".split()
+)
+
+WORD = re.compile(
+    r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*|"
+    r"\d+(?:\.\d+)*"
+)
+
+WORD_PART = re.compile(
+    r"[A-Z]+(?![a-z])|"
+    r"[A-Z]?[a-z]+|"
+    r"\d+(?:\.\d+)*"
+)
+
+SUFFIXES = ("ingly", "edly", "ing", "ies", "ied", "ed", "es", "s", "e")
+
+
+def stem(word: str) -> str:
+    """Cut common English endings, so "caching" and "cached" match "cache"."""
+
+    for suffix in SUFFIXES:
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            ending = "y" if suffix in ("ies", "ied") else ""
+            return word[: -len(suffix)] + ending
+
+    return word
+
+
 def tokenize(text: str) -> list[str]:
     """
-    Tokenizer designed to preserve useful code identifiers.
+    Tokenizer for code and plain English.
 
-    Examples:
+    Identifiers are kept whole and also split into their words, so a question
+    in plain English can match them:
 
-        UserService
-        getUserById
-        JWT_SECRET
-        /api/users
-        create_user
+        UserService  -> userservice, user, servic
+        JWT_SECRET   -> jwt_secret, jwt, secret
+        getUserById  -> getuserbyid, get, user, id
     """
 
-    # Split camelCase/PascalCase boundaries.
-    text = re.sub(
-        r"([a-z0-9])([A-Z])",
-        r"\1 \2",
-        text,
-    )
+    tokens = []
 
-    # Preserve identifiers, numbers and paths reasonably well.
-    return re.findall(
-        r"[A-Za-z_][A-Za-z0-9_]*|"
-        r"\d+(?:\.\d+)*",
-        text.lower(),
-    )
+    for word in WORD.findall(text):
+        parts = WORD_PART.findall(word)
+
+        if len(parts) > 1:
+            tokens.append(word.lower())
+
+        for part in parts:
+            part = part.lower()
+            if part not in STOP_WORDS:
+                tokens.append(stem(part))
+
+    return tokens
 
 
 # ============================================================
@@ -274,6 +307,10 @@ def bm25_search(
     results = []
 
     for index in candidate_indexes[:k]:
+
+        # No word in common with the query: not a match at all.
+        if scores[index] <= 0:
+            break
 
         document = documents[index]
 
