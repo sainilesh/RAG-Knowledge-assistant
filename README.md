@@ -159,7 +159,7 @@ Dockerfile            Container for hosting the web app
 
 ## Setup
 
-Needs Python 3.12, a Claude API key (or a Google Gemini key) and a Pinecone index with 768 dimensions.
+Needs Python 3.12, a Google Gemini API key (or a Claude API key) and a Pinecone index with 768 dimensions.
 
 ```bash
 pip install -r requirements.txt
@@ -174,7 +174,7 @@ Settings are environment variables, read from `.env` when it exists.
 
 | Name | Purpose |
 | --- | --- |
-| `RAG_MODEL` | Language model, `claude-haiku-5-5` by default. Names starting with `gemini` use Google |
+| `RAG_MODEL` | Language model, `gemini-3.5-flash-lite` by default. Names starting with `claude` use Anthropic, for example `claude-haiku-5-5` |
 | `ANTHROPIC_API_KEY` | Needed for Claude models |
 | `GOOGLE_API_KEY` | Needed for Gemini models |
 | `PINECONE_API_KEY`, `PINECONE_INDEX` | Vector search |

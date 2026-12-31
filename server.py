@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from logging_config import get_logger
-from sources import LimitReached, Limits, describe_documents, describe_sources, is_rate_limit
+from sources import LimitReached, Limits, describe_documents, describe_sources, rate_limit_message
 
 logger = get_logger("rag.server")
 
@@ -106,8 +106,8 @@ def chat(body: Question, request: Request) -> dict:
         result = engine.run_rag(question, history)
     except Exception as exc:
         logger.exception("chat_failed")
-        if is_rate_limit(exc):
-            raise HTTPException(429, "The model's request limit is reached. Try again in a minute.") from None
+        if message := rate_limit_message(exc):
+            raise HTTPException(429, message) from None
         raise HTTPException(502, "Something went wrong while answering. Please try again.") from None
     finally:
         AT_ONCE.release()

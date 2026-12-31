@@ -74,7 +74,7 @@ def answer(question: str, history: list[dict]) -> dict:
     """Returns a message to store. Problems come back as text for the visitor."""
     from langchain_core.messages import AIMessage, HumanMessage
 
-    from sources import LimitReached, describe_sources, is_rate_limit
+    from sources import LimitReached, describe_sources, rate_limit_message
 
     def problem(text: str) -> dict:
         return {"role": "assistant", "text": text, "sources": [], "failed": True}
@@ -95,8 +95,8 @@ def answer(question: str, history: list[dict]) -> dict:
         from logging_config import get_logger
 
         get_logger("rag.streamlit").exception("chat_failed")
-        if is_rate_limit(exc):
-            return problem("The model's request limit is reached. Try again in a minute.")
+        if message := rate_limit_message(exc):
+            return problem(message)
         return problem("Something went wrong while answering. Please try again.")
     finally:
         engine["at_once"].release()

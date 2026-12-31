@@ -100,5 +100,11 @@ def describe_documents(documents: list) -> list[dict]:
     return found
 
 
-def is_rate_limit(error: Exception) -> bool:
-    return getattr(error, "status_code", None) == 429 or "RESOURCE_EXHAUSTED" in str(error)
+def rate_limit_message(error: Exception) -> str | None:
+    """What to tell the visitor when the model's own limit stopped the answer."""
+    text = str(error)
+    if getattr(error, "status_code", None) != 429 and "RESOURCE_EXHAUSTED" not in text:
+        return None
+    if "PerDay" in text:
+        return "The model's daily limit is used up. Please come back tomorrow."
+    return "The model's request limit is reached. Try again in a minute."
