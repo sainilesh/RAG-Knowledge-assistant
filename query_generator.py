@@ -1,9 +1,8 @@
 from typing import List
 
 from pydantic import BaseModel, Field
-from langchain_google_genai import ChatGoogleGenerativeAI
 
-from config import MODEL
+from llm import make_structured_llm
 
 
 class MultiQuery(BaseModel):
@@ -18,11 +17,7 @@ class MultiQuery(BaseModel):
     )
 
 
-llm = ChatGoogleGenerativeAI(
-    model=MODEL
-)
-
-query_generator = llm.with_structured_output(MultiQuery)
+query_generator = make_structured_llm(MultiQuery)
 
 MULTI_QUERY_PROMPT = """
 You are a search-query generator for a vector database.

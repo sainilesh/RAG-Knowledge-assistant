@@ -2,9 +2,7 @@ from enum import Enum
 
 from pydantic import BaseModel, Field
 
-from langchain_google_genai import (
-    ChatGoogleGenerativeAI
-)
+from llm import make_structured_llm
 
 from security.security_config import (
     SECURITY_MODEL,
@@ -46,13 +44,9 @@ class SecurityClassification(BaseModel):
 # Security LLM
 # ============================================================
 
-llm = ChatGoogleGenerativeAI(
-    model=SECURITY_MODEL
-)
-
-
-classifier = llm.with_structured_output(
-    SecurityClassification
+classifier = make_structured_llm(
+    SecurityClassification,
+    SECURITY_MODEL,
 )
 
 

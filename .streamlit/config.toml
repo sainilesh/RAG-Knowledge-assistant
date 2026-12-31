@@ -1,0 +1,17 @@
+[theme]
+baseRadius = "0.6rem"
+
+[theme.light]
+primaryColor = "#0f6b5c"
+backgroundColor = "#f4f6f4"
+secondaryBackgroundColor = "#e6ece9"
+textColor = "#1b2623"
+
+[theme.dark]
+primaryColor = "#3f9e8b"
+backgroundColor = "#131a18"
+secondaryBackgroundColor = "#1b2421"
+textColor = "#e5ece9"
+
+[client]
+toolbarMode = "viewer"

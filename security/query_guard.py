@@ -4,9 +4,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 from pinecone import Pinecone
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_huggingface import HuggingFaceEmbeddings
 
+from llm import make_structured_llm
 from security.security_config import (
     PINECONE_API_KEY,
     SECURITY_INDEX_NAME,
@@ -71,12 +71,9 @@ security_index = pc.Index(
     SECURITY_INDEX_NAME
 )
 
-security_llm = ChatGoogleGenerativeAI(
-    model=SECURITY_MODEL,
-)
-
-security_chain = security_llm.with_structured_output(
-    QuerySecurityDecision
+security_chain = make_structured_llm(
+    QuerySecurityDecision,
+    SECURITY_MODEL,
 )
 
 

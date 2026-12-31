@@ -2,9 +2,8 @@ from enum import Enum
 from typing import List
 
 from pydantic import BaseModel, Field
-from langchain_google_genai import ChatGoogleGenerativeAI
 
-from config import MODEL
+from llm import make_structured_llm
 from prompts import QUERY_CLASSIFICATION_PROMPT
 
 
@@ -38,14 +37,7 @@ class QueryClassification(BaseModel):
     )
 
 
-llm = ChatGoogleGenerativeAI(
-    model=MODEL
-)
-
-
-classifier = llm.with_structured_output(
-    QueryClassification
-)
+classifier = make_structured_llm(QueryClassification)
 
 
 def classify_query(query: str):

@@ -1,6 +1,6 @@
 # Retrieval-Augmented Generation (RAG) Assistant
 
-A Python retrieval-augmented generation project for answering questions over an organization's documents and code. The project combines vector and lexical retrieval, merges results, optionally reranks them, and sends selected context to Gemini for answer generation.
+A Python retrieval-augmented generation project for answering questions over an organization's documents and code. The project combines vector and lexical retrieval, merges results, optionally reranks them, and sends selected context to a language model for answer generation.
 
 > **Project status:** Working, with a web app, a terminal chat and benchmarks. See [Setup](#setup) and [Running](#running).
 
@@ -34,7 +34,7 @@ The project conversation establishes these capabilities and design elements:
 - Conversation-aware query contextualization
 - A query classifier that runs next to the first search, so it adds little waiting time
 - Security checks for user queries and scanned content, with quarantine handling
-- Gemini-based answer generation from retrieved context
+- Answer generation from retrieved context, with Claude or Gemini
 - Request-stage logging and a benchmark harness
 
 ## Architecture
@@ -63,12 +63,12 @@ The project conversation establishes these capabilities and design elements:
                     │                                    │
                     └──────────────────────► Context selection
                                                          │
-                                              Gemini answer generation
+                                              Model answer generation
                                                          │
                                                 Answer + source context
 ```
 
-The classifier returns a query type (`POLICY`, `CODE`, `INFRASTRUCTURE`, `GENERAL`, or `COMPARISON`), a department (`ENGINEERING`, `HR`, `FINANCE`, `PRODUCT`, `SALES`, or `GENERAL`), whether multiple sources may be needed, and search terms. It uses one Gemini call, runs at the same time as the first search, and can be turned off with `RAG_ENABLE_CLASSIFICATION=false`.
+The classifier returns a query type (`POLICY`, `CODE`, `INFRASTRUCTURE`, `GENERAL`, or `COMPARISON`), a department (`ENGINEERING`, `HR`, `FINANCE`, `PRODUCT`, `SALES`, or `GENERAL`), whether multiple sources may be needed, and search terms. It uses one model call, runs at the same time as the first search, and can be turned off with `RAG_ENABLE_CLASSIFICATION=false`.
 
 ## Ingestion and indexing
 
@@ -90,13 +90,13 @@ Supported file types, chunk sizes and ignored folders are defined in `Ingestion/
 
 1. **Guard the request.** Inspect the raw user query with the security layer.
 2. **Use conversation context.** If a question depends on earlier turns, resolve it into a standalone retrieval query. A first-turn query can proceed without this step.
-3. **Classify.** One Gemini call assigns a query type, department and search terms, at the same time as the first search.
+3. **Classify.** One model call assigns a query type, department and search terms, at the same time as the first search.
 4. **Plan retrieval.** Run a direct query and, where the adaptive strategy calls for it, expanded or multiple queries.
 5. **Retrieve in parallel styles.** Search Pinecone for semantic matches and BM25 for lexical matches.
 6. **Fuse results.** Apply RRF to combine rankings from the retrieval methods and query variants.
 7. **Rerank when useful.** Reranking is optional; the pipeline can skip it when the retrieval result is already strong or a rerank is not warranted.
 8. **Build answer context.** Select the final chunks and preserve their source information.
-9. **Generate the answer.** Send the question and selected evidence to Gemini. The answer should be grounded in retrieved context and should say when the available context is insufficient.
+9. **Generate the answer.** Send the question and selected evidence to the language model. The answer should be grounded in retrieved context and should say when the available context is insufficient.
 
 The thresholds and counts are at the top of `chatbot.py`, and the prompts are in `prompts.py`.
 
@@ -140,9 +140,12 @@ These Phase 3 numbers are a recorded benchmark snapshot, not a service-level gua
 ## Project structure
 
 ```text
-server.py             Web app: serves the page and answers questions
-web/                  The chat page (HTML, CSS, JavaScript, no build step)
+streamlit_app.py      Web app for Streamlit Community Cloud
+server.py             The same chat as a FastAPI app with its own page
+web/                  The page that server.py serves (HTML, CSS, JavaScript, no build step)
 app.py, chat.py       Chat in the terminal
+sources.py            Source lists and usage limits for both web apps
+llm.py                Creates the language models (Claude or Gemini)
 chatbot.py            The pipeline: guard, retrieve, rerank, answer
 vectorstore.py        Pinecone search and rank fusion
 bm25.py               Keyword search
@@ -156,7 +159,7 @@ Dockerfile            Container for hosting the web app
 
 ## Setup
 
-Needs Python 3.12, a Google Gemini API key and a Pinecone index with 768 dimensions.
+Needs Python 3.12, a Claude API key (or a Google Gemini key) and a Pinecone index with 768 dimensions.
 
 ```bash
 pip install -r requirements.txt
@@ -171,9 +174,11 @@ Settings are environment variables, read from `.env` when it exists.
 
 | Name | Purpose |
 | --- | --- |
-| `GOOGLE_API_KEY` | Gemini, for answers |
+| `RAG_MODEL` | Language model, `claude-haiku-5-5` by default. Names starting with `gemini` use Google |
+| `ANTHROPIC_API_KEY` | Needed for Claude models |
+| `GOOGLE_API_KEY` | Needed for Gemini models |
 | `PINECONE_API_KEY`, `PINECONE_INDEX` | Vector search |
-| `SECURITY_*` | Security index, model and thresholds, see `security/security_config.py` |
+| `SECURITY_*` | Security index, model and thresholds, see `security/security_config.py`. `SECURITY_MODEL` is `RAG_MODEL` unless set |
 | `RAG_*` | Retrieval settings, see the top of `chatbot.py` |
 | `WEB_QUESTIONS_PER_MINUTE` | Questions per visitor per minute (6) |
 | `WEB_QUESTIONS_PER_DAY` | Questions per day from all visitors together (200) |
@@ -182,7 +187,8 @@ Settings are environment variables, read from `.env` when it exists.
 ## Running
 
 ```bash
-uvicorn server:app --port 7860      # web app on http://localhost:7860
+streamlit run streamlit_app.py      # web app on http://localhost:8501
+uvicorn server:app --port 7860      # web app with its own page on http://localhost:7860
 python app.py                       # chat in the terminal
 python benchmark_rag.py             # speed benchmark
 ```
@@ -195,6 +201,13 @@ docker run --env-file .env -p 7860:7860 rag-assistant
 ```
 
 The container includes the keyword index `data/bm25_documents.pkl`, so ingest documents before building it.
+
+## Hosting on Streamlit Community Cloud
+
+1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub and create an app from this repository.
+2. Set the main file to `streamlit_app.py`. Under advanced settings, choose Python 3.12.
+3. Paste the lines from `.streamlit/secrets.toml.example` into the Secrets box, with your keys filled in.
+4. Deploy. The first start takes a few minutes, because it downloads the search models.
 
 ## Known limitations and next steps
 

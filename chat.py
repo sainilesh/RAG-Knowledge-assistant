@@ -37,7 +37,7 @@ def start_chat():
             continue
 
         print(
-            "\nGemini :",
+            "\nAssistant :",
             answer,
         )
 

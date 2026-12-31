@@ -6,10 +6,8 @@ Run it with:  uvicorn server:app --port 7860
 from __future__ import annotations
 
 import os
-import re
 import threading
 import time
-from collections import Counter, defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -19,12 +17,13 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from logging_config import get_logger
+from sources import LimitReached, Limits, describe_documents, describe_sources, is_rate_limit
 
 logger = get_logger("rag.server")
 
 WEB = Path(__file__).with_name("web")
 
-# The page is public and every question uses the owner's Gemini quota.
+# The page is public and every question uses the owner's API credit.
 QUESTIONS_PER_MINUTE = int(os.getenv("WEB_QUESTIONS_PER_MINUTE", "6"))  # per visitor
 QUESTIONS_PER_DAY = int(os.getenv("WEB_QUESTIONS_PER_DAY", "200"))  # everyone together
 AT_ONCE = threading.BoundedSemaphore(int(os.getenv("WEB_QUESTIONS_AT_ONCE", "2")))
@@ -62,97 +61,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="RAG Knowledge Assistant", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
-# --- limits ---------------------------------------------------------------
-
-
-class Limits:
-    def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self._visitors: dict[str, deque] = defaultdict(deque)
-        self._today: deque = deque()
-
-    def check(self, visitor: str) -> None:
-        now = time.time()
-        with self._lock:
-            for key in [k for k, times in self._visitors.items() if now - times[-1] > 60]:
-                del self._visitors[key]
-            while self._today and now - self._today[0] > 86400:
-                self._today.popleft()
-            recent = [t for t in self._visitors.get(visitor, ()) if now - t < 60]
-            if len(recent) >= QUESTIONS_PER_MINUTE:
-                raise HTTPException(429, "You're asking very quickly. Wait a minute, then try again.")
-            if len(self._today) >= QUESTIONS_PER_DAY:
-                raise HTTPException(429, "Today's question limit is used up. Please come back tomorrow.")
-            self._visitors[visitor] = deque([*recent, now])
-            self._today.append(now)
-
-
-limits = Limits()
-
-
-# --- sources --------------------------------------------------------------
-
-
-def file_name(source: str) -> str:
-    # The index was built on Windows, so split on both kinds of slash.
-    return re.split(r"[\\/]", source)[-1]
-
-
-def title_of(metadata: dict) -> str:
-    if metadata.get("content_type") in ("code", "codebase_overview"):
-        return metadata.get("relative_path") or "Codebase overview"
-    name = re.sub(r"\.pdf$", "", file_name(str(metadata.get("source", "Unknown"))))
-    name = re.sub(r"[-_]+", " ", name)
-    return name[:1].upper() + name[1:]
-
-
-def describe_source(document) -> dict:
-    metadata = document.metadata
-    kind = metadata.get("content_type")
-    place, text = "", document.page_content
-    if kind == "code":
-        place = f"lines {int(metadata['start_line'])}-{int(metadata['end_line'])}"
-        text = text.split("SOURCE CODE:\n", 1)[-1]
-    elif metadata.get("page") is not None:
-        # Text pages are counted from 0, diagram pages from 1.
-        place = f"page {int(metadata['page']) + (kind != 'diagram')}"
-    return {
-        "title": title_of(metadata),
-        "place": place,
-        "kind": kind if kind in ("code", "diagram") else "text",
-        "text": text.strip()[:2500],
-    }
-
-
-def describe_sources(documents: list) -> list[dict]:
-    """One entry per distinct passage: the index holds some pages twice."""
-    seen, sources = set(), []
-    for document in documents:
-        source = describe_source(document)
-        key = " ".join(source["text"].split())
-        if key and key not in seen:
-            seen.add(key)
-            sources.append(source)
-    return sources
-
-
-def describe_documents(documents: list) -> list[dict]:
-    names, code_files = Counter(), set()
-    for document in documents:
-        metadata = document.metadata
-        if metadata.get("security_status") != "safe":
-            continue
-        if metadata.get("content_type") == "code":
-            code_files.add(metadata["relative_path"])
-        elif metadata.get("content_type") == "text":
-            names[title_of(metadata)] += 1
-    found = [
-        {"title": name, "kind": "text", "detail": f"{count} passages"}
-        for name, count in sorted(names.items())
-    ]
-    if code_files:
-        found.append({"title": "Source code", "kind": "code", "detail": f"{len(code_files)} files"})
-    return found
+limits = Limits(QUESTIONS_PER_MINUTE, QUESTIONS_PER_DAY)
 
 
 # --- routes ---------------------------------------------------------------
@@ -182,7 +91,10 @@ def chat(body: Question, request: Request) -> dict:
         raise HTTPException(422, "Type a question first.")
     if engine.state != "ready":
         raise HTTPException(503, "The assistant is still starting. Try again in a moment.")
-    limits.check(request.client.host if request.client else "unknown")
+    try:
+        limits.check(request.client.host if request.client else "unknown")
+    except LimitReached as exc:
+        raise HTTPException(429, str(exc)) from None
     history = [
         (HumanMessage if message.role == "user" else AIMessage)(content=message.text)
         for message in body.history
@@ -194,8 +106,8 @@ def chat(body: Question, request: Request) -> dict:
         result = engine.run_rag(question, history)
     except Exception as exc:
         logger.exception("chat_failed")
-        if "RESOURCE_EXHAUSTED" in str(exc) or "429" in str(exc):
-            raise HTTPException(429, "Gemini's request limit is reached. Try again in a minute.") from None
+        if is_rate_limit(exc):
+            raise HTTPException(429, "The model's request limit is reached. Try again in a minute.") from None
         raise HTTPException(502, "Something went wrong while answering. Please try again.") from None
     finally:
         AT_ONCE.release()

@@ -4,10 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from langchain_core.output_parsers import StrOutputParser
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 
-from config import MODEL
+from llm import make_llm
 from prompts import contextualize_prompt, qa_prompt
 from classifier import classify_query
 from query_generator import generate_queries
@@ -45,7 +44,7 @@ ENABLE_CLASSIFICATION = os.getenv("RAG_ENABLE_CLASSIFICATION", "true").lower() i
     "1", "true", "yes", "on"
 }
 
-llm = ChatGoogleGenerativeAI(model=MODEL)
+llm = make_llm()
 
 contextualize_chain = contextualize_prompt | llm | StrOutputParser()
 
@@ -388,6 +387,10 @@ def run_rag(question: str, chat_history: list, conversation_summary: str = ""):
                 "input": standalone_question,
                 "context": reranked_documents,
             })
+
+        if not answer.strip():
+            # A model's own safety check can stop an answer before any text.
+            answer = "The model did not give an answer to this question. Try rephrasing it."
 
         total_ms = (time.perf_counter() - request_start) * 1000
         log_metric(

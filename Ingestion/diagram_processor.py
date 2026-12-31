@@ -9,18 +9,15 @@ from typing import List
 
 from langchain_core.documents import Document
 from langchain_core.messages import SystemMessage
-from langchain_google_genai import ChatGoogleGenerativeAI
 
-from config import MODEL
+from llm import make_llm
 
 
 # ============================================================
 # LLM
 # ============================================================
 
-vision_llm = ChatGoogleGenerativeAI(
-    model=MODEL,
-)
+vision_llm = make_llm()
 
 
 # ============================================================
@@ -227,7 +224,7 @@ Text extracted from the same page:
     )
 
     # ========================================================
-    # Gemini can return either:
+    # The model can return either:
     #
     #   response.content -> str
     #

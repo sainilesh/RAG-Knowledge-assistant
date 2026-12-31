@@ -2,6 +2,8 @@ import os
 
 from dotenv import load_dotenv
 
+from config import MODEL
+
 load_dotenv()
 
 
@@ -40,7 +42,7 @@ SECURITY_EMBEDDING_DIMENSION = 768
 
 SECURITY_MODEL = os.getenv(
     "SECURITY_MODEL",
-    "gemini-3.5-flash-lite"
+    MODEL
 )
 
 
