@@ -152,20 +152,20 @@ def _generate_expanded_queries(standalone_question: str) -> list[str]:
     return unique
 
 
-def _initial_retrieve(standalone_question: str):
+def _initial_retrieve(standalone_question: str, search=hybrid_search):
     # Single-query fast path: avoid the multi-query executor and second RRF
     # layer when no expansion is needed.
-    return hybrid_search(
+    return search(
         standalone_question,
         vector_k=INITIAL_VECTOR_K,
         bm25_k=INITIAL_BM25_K,
     )
 
 
-def adaptive_retrieve(standalone_question: str) -> RetrievalDecision:
+def adaptive_retrieve(standalone_question: str, search=hybrid_search) -> RetrievalDecision:
     """Run one retrieval first; expand only when retrieval quality is weak."""
     with timed_stage(logger, "initial_retrieval", query_count=1):
-        initial_documents = _initial_retrieve(standalone_question)
+        initial_documents = _initial_retrieve(standalone_question, search)
 
     strong, top_score, count, overlap = _retrieval_quality(initial_documents)
     log_metric(
@@ -200,6 +200,7 @@ def adaptive_retrieve(standalone_question: str) -> RetrievalDecision:
             expanded_queries,
             vector_k=EXPANDED_VECTOR_K,
             bm25_k=EXPANDED_BM25_K,
+            search=search,
         )
 
     return RetrievalDecision(
@@ -220,7 +221,13 @@ def _classify(standalone_question: str):
     return classify_query(standalone_question)
 
 
-def run_rag(question: str, chat_history: list, conversation_summary: str = ""):
+def run_rag(
+    question: str,
+    chat_history: list,
+    conversation_summary: str = "",
+    search=hybrid_search,
+):
+    """Answer a question. Pass another search to use an index of your own."""
     request_id = new_request_id()
     request_start = time.perf_counter()
 
@@ -289,7 +296,7 @@ def run_rag(question: str, chat_history: list, conversation_summary: str = ""):
                 if ENABLE_CLASSIFICATION
                 else None
             )
-            retrieval_future = executor.submit(adaptive_retrieve, standalone_question)
+            retrieval_future = executor.submit(adaptive_retrieve, standalone_question, search)
 
             if classification_future is not None:
                 with timed_stage(logger, "classification", concurrent=True):

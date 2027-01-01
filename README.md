@@ -144,6 +144,7 @@ streamlit_app.py      Web app for Streamlit Community Cloud
 server.py             The same chat as a FastAPI app with its own page
 web/                  The page that server.py serves (HTML, CSS, JavaScript, no build step)
 app.py, chat.py       Chat in the terminal
+uploads.py            Private, in-memory index of a visitor's own files
 sources.py            Source lists and usage limits for both web apps
 llm.py                Creates the language models (Claude or Gemini)
 chatbot.py            The pipeline: guard, retrieve, rerank, answer
@@ -182,6 +183,8 @@ Settings are environment variables, read from `.env` when it exists.
 | `RAG_*` | Retrieval settings, see the top of `chatbot.py` |
 | `WEB_QUESTIONS_PER_MINUTE` | Questions per visitor per minute (6) |
 | `WEB_QUESTIONS_PER_DAY` | Questions per day from all visitors together (200) |
+| `WEB_UPLOADS_PER_DAY` | Times per day that visitors can index their own files (60) |
+| `WEB_THREADS` | Processor cores to use in the Streamlit app (2) |
 | `WEB_QUESTIONS_AT_ONCE` | Questions answered at the same time (2) |
 
 ## Running
@@ -201,6 +204,12 @@ docker run --env-file .env -p 7860:7860 rag-assistant
 ```
 
 The container includes the keyword index `data/bm25_documents.pkl`, so ingest documents before building it.
+
+## Visitors' own files
+
+In the Streamlit app, visitors can ask about their own PDFs, text, code, zips or a public GitHub repository. `uploads.py` indexes these in memory for that visit only. They are never added to Pinecone or to the shared keyword index.
+
+One visitor can index up to 300 passages at a time, with code first. Dependencies, lock files and files such as `.env` are skipped. Scanned PDFs have no text, so they can't be read.
 
 ## Hosting on Streamlit Community Cloud
 

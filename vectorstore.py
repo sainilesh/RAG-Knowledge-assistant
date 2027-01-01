@@ -102,6 +102,24 @@ def reciprocal_rank_fusion(result_lists, k=60):
     return ranked_documents
 
 
+def fuse(vector_documents, bm25_documents):
+    """Merge both result lists, and note for each document where it was found."""
+    vector_ids = {_document_id(document): rank for rank, document in enumerate(vector_documents, start=1)}
+    bm25_ids = {_document_id(document): rank for rank, document in enumerate(bm25_documents, start=1)}
+    overlap_ids = set(vector_ids) & set(bm25_ids)
+
+    fused = reciprocal_rank_fusion([vector_documents, bm25_documents])
+
+    # Preserve lightweight retrieval diagnostics for the adaptive quality gate.
+    # These are metadata only; they do not affect RRF ordering.
+    for document in fused:
+        doc_id = _document_id(document)
+        document.metadata["retrieval_vector_rank"] = vector_ids.get(doc_id)
+        document.metadata["retrieval_bm25_rank"] = bm25_ids.get(doc_id)
+        document.metadata["retrieval_overlap_count"] = len(overlap_ids)
+    return fused
+
+
 def hybrid_search(
     query: str,
     vector_k: int = 10,
@@ -135,33 +153,20 @@ def hybrid_search(
         )
     log_metric(logger, "bm25_result", count=len(bm25_documents), k=bm25_k)
 
-    vector_ids = {_document_id(document): rank for rank, document in enumerate(vector_documents, start=1)}
-    bm25_ids = {_document_id(document): rank for rank, document in enumerate(bm25_documents, start=1)}
-    overlap_ids = set(vector_ids) & set(bm25_ids)
-
     with timed_stage(
         logger,
         "rrf_hybrid",
         vector_count=len(vector_documents),
         bm25_count=len(bm25_documents),
-        overlap_count=len(overlap_ids),
     ):
-        fused = reciprocal_rank_fusion([vector_documents, bm25_documents])
-
-    # Preserve lightweight retrieval diagnostics for the adaptive quality gate.
-    # These are metadata only; they do not affect RRF ordering.
-    for document in fused:
-        doc_id = _document_id(document)
-        document.metadata["retrieval_vector_rank"] = vector_ids.get(doc_id)
-        document.metadata["retrieval_bm25_rank"] = bm25_ids.get(doc_id)
-        document.metadata["retrieval_overlap_count"] = len(overlap_ids)
+        fused = fuse(vector_documents, bm25_documents)
 
     top_score = float(fused[0].metadata.get("rrf_score", 0.0) or 0.0) if fused else 0.0
     log_metric(
         logger,
         "hybrid_result",
         count=len(fused),
-        overlap_count=len(overlap_ids),
+        overlap_count=fused[0].metadata["retrieval_overlap_count"] if fused else 0,
         top_rrf_score=round(top_score, 6),
     )
     return fused
@@ -175,6 +180,7 @@ def retrieve_multi_query(
     content_type=None,
     vector_k: int = 10,
     bm25_k: int = 10,
+    search=hybrid_search,
 ):
     queries = [str(q).strip() for q in queries if str(q).strip()]
     if not queries:
@@ -188,7 +194,7 @@ def retrieve_multi_query(
     def search_one(index_query):
         index, query = index_query
         logger.info("multi_query_query_start query_index=%d query_chars=%d", index + 1, len(query))
-        documents = hybrid_search(
+        documents = search(
             query,
             vector_k=vector_k,
             bm25_k=bm25_k,

@@ -15,8 +15,8 @@ class LimitReached(Exception):
 class Limits:
     """Every question costs the owner money, and the page may be public."""
 
-    def __init__(self, per_minute: int, per_day: int) -> None:
-        self.per_minute, self.per_day = per_minute, per_day
+    def __init__(self, per_minute: int, per_day: int, what: str = "question") -> None:
+        self.per_minute, self.per_day, self.what = per_minute, per_day, what
         self._lock = threading.Lock()
         self._visitors: dict[str, deque] = defaultdict(deque)
         self._today: deque = deque()
@@ -30,9 +30,9 @@ class Limits:
                 self._today.popleft()
             recent = [t for t in self._visitors.get(visitor, ()) if now - t < 60]
             if len(recent) >= self.per_minute:
-                raise LimitReached("You're asking very quickly. Wait a minute, then try again.")
+                raise LimitReached("That was very quick. Wait a minute, then try again.")
             if len(self._today) >= self.per_day:
-                raise LimitReached("Today's question limit is used up. Please come back tomorrow.")
+                raise LimitReached(f"Today's {self.what} limit is used up. Please come back tomorrow.")
             self._visitors[visitor] = deque([*recent, now])
             self._today.append(now)
 

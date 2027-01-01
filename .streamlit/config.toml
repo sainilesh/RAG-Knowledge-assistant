@@ -15,3 +15,6 @@ textColor = "#e5ece9"
 
 [client]
 toolbarMode = "viewer"
+
+[server]
+maxUploadSize = 25

@@ -19,7 +19,21 @@ EXAMPLES = [
     "Which statuses and priorities can a task have?",
 ]
 
+SAMPLES, OWN = "Sample documents", "Your own files"
+FILE_TYPES = [
+    "pdf", "txt", "md", "zip", "py", "java", "js", "jsx", "ts", "tsx", "c", "h", "cpp",
+    "hpp", "cs", "go", "rs", "kt", "php", "rb", "swift", "dart", "scala", "sh", "sql",
+    "html", "css", "json", "yaml", "yml", "toml", "xml",
+]
+
 st.set_page_config(page_title="RAG Knowledge Assistant", page_icon=":material/menu_book:")
+
+
+def use_allowed_cores() -> None:
+    """Hosts show all of their cores, and starting a thread for each is very slow."""
+    import torch
+
+    torch.set_num_threads(min(os.cpu_count() or 1, int(os.getenv("WEB_THREADS", "2"))))
 
 
 @st.cache_resource(show_spinner="Starting up. The first start can take a few minutes.")
@@ -34,6 +48,7 @@ def load_engine() -> dict:
     except StreamlitSecretNotFoundError:
         pass  # running locally with a .env file
 
+    use_allowed_cores()
     import bm25
     import chatbot
     from sources import Limits, describe_documents
@@ -45,14 +60,21 @@ def load_engine() -> dict:
             int(os.getenv("WEB_QUESTIONS_PER_MINUTE", "6")),
             int(os.getenv("WEB_QUESTIONS_PER_DAY", "200")),
         ),
+        "upload_limits": Limits(2, int(os.getenv("WEB_UPLOADS_PER_DAY", "60")), "upload"),
         "at_once": threading.BoundedSemaphore(int(os.getenv("WEB_QUESTIONS_AT_ONCE", "2"))),
     }
 
 
 def show_text(text: str) -> None:
-    """Show Markdown, but keep dollar signs from being read as formulas."""
+    """Show Markdown, but no formulas and no images.
+
+    Dollar signs are usually prices. An image would be loaded from any address,
+    so text hidden in an uploaded file could use one to send the chat elsewhere.
+    """
     parts = re.split(r"(```.*?```|`[^`]*`)", text, flags=re.DOTALL)
-    st.markdown("".join(p if p.startswith("`") else p.replace("$", r"\$") for p in parts))
+    st.markdown("".join(
+        p if p.startswith("`") else p.replace("$", r"\$").replace("![", r"!\[") for p in parts
+    ))
 
 
 def show_sources(sources: list[dict]) -> None:
@@ -70,7 +92,7 @@ def show_sources(sources: list[dict]) -> None:
                     st.text(source["text"])
 
 
-def answer(question: str, history: list[dict]) -> dict:
+def answer(question: str, history: list[dict], own_files) -> dict:
     """Returns a message to store. Problems come back as text for the visitor."""
     from langchain_core.messages import AIMessage, HumanMessage
 
@@ -90,7 +112,8 @@ def answer(question: str, history: list[dict]) -> dict:
     if not engine["at_once"].acquire(timeout=30):
         return problem("The assistant is busy. Try again in a moment.")
     try:
-        result = engine["run_rag"](question, past)
+        search = {"search": own_files.search} if own_files else {}
+        result = engine["run_rag"](question, past, **search)
     except Exception as exc:
         from logging_config import get_logger
 
@@ -116,34 +139,136 @@ def usable_history(messages: list[dict]) -> list[dict]:
     return [message for pair in pairs[-5:] for message in pair]
 
 
+def add_files(uploads: list, link: str) -> None:
+    """Index the visitor's files for this visit only."""
+    from sources import LimitReached
+    from uploads import ONE_AT_A_TIME, PrivateIndex, UploadError, download_repository, read_uploads, read_zip
+
+    bar = st.progress(0.0, "Reading the files")
+    try:
+        engine["upload_limits"].check(st.session_state.visitor)
+        if not ONE_AT_A_TIME.acquire(blocking=False):
+            bar.progress(0.0, "Waiting for another visitor's files to finish")
+            if not ONE_AT_A_TIME.acquire(timeout=120):
+                raise UploadError("The app is busy with other files. Try again in a minute.")
+        try:
+            if link:
+                bar.progress(0.0, "Downloading the repository")
+                title, data = download_repository(link)
+                files = read_zip(data, strip_top_folder=True)
+                del data
+            else:
+                title = uploads[0].name if len(uploads) == 1 else f"{len(uploads)} files"
+                files = read_uploads([(upload.name, upload.getvalue()) for upload in uploads])
+            bar.progress(0.0, "Splitting the files into passages")
+            index = PrivateIndex(
+                title, files,
+                lambda share: bar.progress(share, f"Indexing: {share:.0%}"),
+            )
+        finally:
+            ONE_AT_A_TIME.release()
+    except (UploadError, LimitReached) as exc:
+        bar.empty()
+        st.error(str(exc))
+        return
+    except Exception:
+        from logging_config import get_logger
+
+        get_logger("rag.streamlit").exception("upload_failed")
+        bar.empty()
+        st.error("Those files could not be indexed. Try others.")
+        return
+    st.session_state.own_files = index
+    st.session_state.chats[OWN] = []
+    st.rerun()
+
+
+def upload_form() -> None:
+    st.header("Ask about your own files", anchor=False)
+    st.markdown("Add documents, code, a zip, or a public GitHub repository.")
+    with st.form("upload", border=False):
+        uploads = st.file_uploader(
+            "Files", type=FILE_TYPES, accept_multiple_files=True, max_upload_size=20
+        )
+        link = st.text_input(
+            "Or a GitHub link", placeholder="https://github.com/owner/repository", max_chars=300
+        ).strip()
+        added = st.form_submit_button("Index the files", type="primary")
+    st.caption(
+        "Only you can search these files. They are kept in memory and removed after you leave. "
+        "Passages from them are sent to Google Gemini, so don't add anything confidential."
+    )
+    if added:
+        if uploads and link:
+            st.error("Choose either files or a GitHub link, not both.")
+        elif uploads or link:
+            add_files(uploads, link)
+        else:
+            st.error("Choose a file or enter a GitHub link first.")
+
+
 engine = load_engine()
 state = st.session_state
-state.setdefault("messages", [])
+state.setdefault("chats", {SAMPLES: [], OWN: []})
+state.setdefault("own_files", None)
 state.setdefault("visitor", uuid.uuid4().hex)
+
+# In the page itself, because phones hide the sidebar.
+scope = st.segmented_control(
+    "Ask about", [SAMPLES, OWN], default=SAMPLES, required=True, label_visibility="collapsed"
+)
+own_files = state.own_files if scope == OWN else None
+messages = state.chats[scope]
 
 with st.sidebar:
     st.title("Knowledge Assistant", anchor=False)
     if st.button("New chat", icon=":material/add:", width="stretch"):
-        state.messages = []
+        messages.clear()
     st.subheader("Answers come from", anchor=False)
-    for document in engine["documents"]:
-        st.markdown(f"{document['title']}  \n:small[:gray[{document['detail']}]]")
+    if scope == SAMPLES:
+        for document in engine["documents"]:
+            st.markdown(f"{document['title']}  \n:small[:gray[{document['detail']}]]")
+    elif own_files:
+        st.text(own_files.title)
+        st.caption(f"{own_files.files} files, {len(own_files.chunks)} passages")
+        if st.button("Remove and add others", width="stretch"):
+            state.own_files = None
+            messages.clear()
+            st.rerun()
+    else:
+        st.caption("No files added yet.")
     st.caption("Questions are sent to an AI provider. Don't enter private information.")
 
-typed = st.chat_input("Ask about the documents or code", max_chars=1000, submit_mode="disable")
+if scope == OWN and not own_files:
+    upload_form()
+    st.stop()
+
+typed = st.chat_input(
+    "Ask about your files" if own_files else "Ask about the documents or code",
+    max_chars=1000, submit_mode="disable",
+)
 question = (typed or state.pop("chosen", "")).strip()
 
-if not state.messages and not question:
-    st.header("What would you like to know?", anchor=False)
-    st.markdown("Every answer is based on the indexed documents, and lists the passages it was given.")
+if own_files and not own_files.complete:
+    st.info(
+        f"This was too large to index completely. Answers use {own_files.files} of "
+        f"{own_files.files_found} files, {len(own_files.chunks)} passages in total."
+    )
+if not messages and not question:
+    if own_files:
+        st.header("Your files are ready", anchor=False)
+        st.markdown("Ask anything about them. Every answer lists the passages it was given.")
+    else:
+        st.header("What would you like to know?", anchor=False)
+        st.markdown("Every answer is based on the indexed documents, and lists the passages it was given.")
 
-    def choose(text: str) -> None:
-        state.chosen = text
+        def choose(text: str) -> None:
+            state.chosen = text
 
-    for example in EXAMPLES:
-        st.button(example, on_click=choose, args=(example,), width="stretch")
+        for example in EXAMPLES:
+            st.button(example, on_click=choose, args=(example,), width="stretch")
 
-for message in state.messages:
+for message in messages:
     with st.chat_message(message["role"]):
         show_text(message["text"])
         show_sources(message.get("sources", []))
@@ -154,7 +279,7 @@ if question:
     with st.chat_message("assistant"):
         with st.status(":shimmer[Searching the documents]", type="compact") as status:
             started = time.perf_counter()
-            reply = answer(question, usable_history(state.messages))
+            reply = answer(question, usable_history(messages), own_files)
             seconds = time.perf_counter() - started
             status.update(
                 label=f"Answered in {seconds:.1f} seconds" if not reply["failed"] else "No answer",
@@ -162,4 +287,4 @@ if question:
             )
         show_text(reply["text"])
         show_sources(reply["sources"])
-    state.messages += [{"role": "user", "text": question}, reply]
+    messages += [{"role": "user", "text": question}, reply]
